@@ -9,4 +9,7 @@
 ## utils
 ## API component
 ## All playwright commands at place
+## Scenario files
+## Configfiles
+
  
