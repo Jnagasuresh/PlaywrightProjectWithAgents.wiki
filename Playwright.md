@@ -16,6 +16,114 @@ Examples:
 
 await expect(page).toHaveTitle("Google")
 
+## Type script static function for login helper and clean up activity
+
+## Playwright configuration file:
+playwright.config.ts
+  │
+  ├── globalSetup          ← login admin + user, save .auth/*.json
+  │
+  ├── spec file loads
+  │   ├── beforeAll        ← seed suite data via API
+  │   │
+  │   ├── beforeEach       ← navigate, set up state per test
+  │   ├── test runs        ← steps execute with page objects
+  │   ├── afterEach        ← screenshot on fail, clear session
+  │   │
+  │   └── afterAll         ← delete suite data via API
+  │
+  └── globalTeardown       ← delete .auth files, final cleanup
+
+
+## Sample Spec File -Clean, Readable, Scalable
+
+// specs/checkout/checkout.spec.ts
+import { test, expect } from '../../fixtures/base.fixture';
+
+test.describe('Checkout Flow', { tag: '@checkout' }, () => {
+
+  // ── Hooks ──────────────────────────────────────────────
+
+  test.beforeAll(async ({ request }) => {
+    // Seed any suite-level test data via API
+    await request.post('/api/test-data/checkout-products');
+  });
+
+  test.beforeEach(async ({ page, checkoutPage }) => {
+    // Each test starts fresh at checkout with items in cart
+    await page.goto('/shop');
+    await page.locator('.add-to-cart').first().click();
+    await checkoutPage.goto();
+  });
+
+  test.afterEach(async ({ page }, testInfo) => {
+    // Screenshot on failure
+    if (testInfo.status !== testInfo.expectedStatus) {
+      await page.screenshot({
+        path: `screenshots/fail-${testInfo.title}-${Date.now()}.png`
+      });
+    }
+
+    // Clear session state between tests
+    await AuthHelper.clearSession(page);
+  });
+
+  test.afterAll(async ({ request }) => {
+    // Clean up suite-level seed data
+    await request.delete('/api/test-data/checkout-products');
+  });
+
+  // ── Tests ──────────────────────────────────────────────
+
+  test('should complete checkout with valid card',
+    { tag: ['@smoke', '@critical'] },
+    async ({ checkoutPage }) => {
+
+      await test.step('Verify cart summary', async () => {
+        await checkoutPage.verifyOrderSummary('$99.00');
+      });
+
+      await test.step('Enter payment details', async () => {
+        await checkoutPage.fillCardDetails('4242424242424242', '12/26', '123');
+      });
+
+      await test.step('Place order', async () => {
+        await checkoutPage.placeOrder();
+      });
+
+      await test.step('Verify confirmation', async () => {
+        const toast = await checkoutPage.getToastMessage();
+        expect(toast).toContain('Order placed successfully');
+      });
+    }
+  );
+
+  test('should show error for declined card',
+    { tag: '@regression' },
+    async ({ checkoutPage }) => {
+
+      await checkoutPage.fillCardDetails('4000000000000002', '12/26', '123');
+      await checkoutPage.placeOrder();
+
+      const toast = await checkoutPage.getToastMessage();
+      expect(toast).toContain('Your card was declined');
+    }
+  );
+
+  test('admin can apply discount code',
+    { tag: ['@regression', '@admin'] },
+    async ({ page, checkoutPage }) => {
+      // Override session for this test only
+      await page.context().storageState({ path: '.auth/admin.json' });
+
+      await page.locator('#discount-code').fill('SAVE20');
+      await page.locator('#apply-discount').click();
+      await checkoutPage.verifyOrderSummary('$79.20');
+    }
+  );
+
+});
+
 ```
 // Web-first assertion: waits for the dashboard to appear
   const welcomeMessage = page.locator('#welcome');
@@ -29,4 +137,37 @@ await expect(page.locator('.spinner')).not.toBeVisible();
 Equality: expect(value).toBe(100);
 Truthiness: expect(response.ok()).toBeTruthy();
 Objects: expect(data).toContainEqual({ id: 1 });
+```
+
+## test.step
+
+```
+import { test, expect } from '@playwright/test';
+
+test('End-to-end checkout flow', async ({ page }) => {
+  
+  await test.step('Log into application', async () => {
+    await page.goto('https://example.com/login');
+    await page.fill('#username', 'user123');
+    await page.fill('#password', 'securePassword');
+    await page.click('#login-button');
+    await expect(page).toHaveURL('https://example.com/dashboard');
+  });
+
+  await test.step('Add item to cart', async () => {
+    await page.click('#search');
+    await page.fill('#search', 'Mechanical Keyboard');
+    await page.press('#search', 'Enter');
+    await page.click('.add-to-cart-btn');
+    await expect(page.locator('#cart-count')).toHaveText('1');
+  });
+
+  await test.step('Complete checkout', async () => {
+    await page.click('#checkout-btn');
+    await page.fill('#credit-card', '4111222233334444');
+    await page.click('#submit-order');
+    await expect(page.locator('.success-message')).toBeVisible();
+  });
+  
+});
 ```
