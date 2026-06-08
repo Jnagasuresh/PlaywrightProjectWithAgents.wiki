@@ -171,3 +171,22 @@ test('End-to-end checkout flow', async ({ page }) => {
   
 });
 ```
+## Spread operator (...)
+1. Used to expand elements from an array or properties from an object into another array/object or function call:
+
+| Usage | Example | What it does |
+|-------|---------|--------------|
+| **Arrays** | `const arr2 = [...arr1]` | Creates a shallow copy of `arr1` |
+| **Merging arrays** | `const merged = [...arr1, ...arr2]` | Combines two arrays |
+| **Objects** | `const obj2 = {...obj1}` | Creates a shallow copy of `obj1` |
+| **Merging objects** | `const merged = {...obj1, ...obj2}` | Combines properties from both objects |
+| **Function arguments** | `myFunc(...argsArray)` | Passes array elements as individual arguments |
+
+2. Used in function signatures to collect an indefinite number of arguments into an array:
+
+```typescript
+function sum(...numbers: number[]) {  // collects all remaining arguments
+  return numbers.reduce((a, b) => a + b, 0);
+}
+sum(1, 2, 3); // numbers =[1][2][3]
+```
