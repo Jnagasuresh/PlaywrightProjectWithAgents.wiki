@@ -17,8 +17,9 @@ Examples:
 await expect(page).toHaveTitle("Google")
 
 ## Type script static function for login helper and clean up activity
+# Playwright configuration file
 
-## Playwright configuration file:
+```text
 playwright.config.ts
   │
   ├── globalSetup          ← login admin + user, save .auth/*.json
@@ -33,8 +34,7 @@ playwright.config.ts
   │   └── afterAll         ← delete suite data via API
   │
   └── globalTeardown       ← delete .auth files, final cleanup
-
-
+```
 ## Sample Spec File -Clean, Readable, Scalable
 
 // specs/checkout/checkout.spec.ts
