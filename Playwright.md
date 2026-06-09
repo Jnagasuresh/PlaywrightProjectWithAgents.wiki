@@ -198,3 +198,51 @@ sum(1, 2, 3); // numbers =[1][2][3]
 - route.abort
 
 - playwright [link](https://playwright.dev/docs/api/class-route)
+---
+## Playwright Wait types
+locator.waitFor()
+Network Waits:
+ - `waitForResponse()`
+ - `waitForRequest()`
+ - `waitForLoadState()`
+
+WaitforFunction()
+- Event Waits
+     - waitForEvent()
+- Page-level waits
+      - WaitForURL()
+      - waitForSelector()
+      - waitForTimeout()
+---
+
+## Standard design
+
+```
+tests/
+├── fixtures/
+│   ├── base.fixture.ts        ← extends Playwright test with custom fixtures
+│   └── page-objects.fixture.ts
+├── page-objects/
+│   ├── base.page.ts           ← shared methods all pages inherit
+│   ├── login.page.ts
+│   ├── dashboard.page.ts
+│   └── checkout.page.ts
+├── hooks/
+│   ├── global-setup.ts        ← runs once before entire suite
+│   └── global-teardown.ts     ← runs once after entire suite
+├── helpers/
+│   ├── auth.helper.ts         ← login logic, session management
+│   ├── api.helper.ts          ← API seed/cleanup
+│   └── data.helper.ts         ← test data factories
+├── specs/
+│   ├── auth/
+│   │   └── login.spec.ts
+│   ├── checkout/
+│   │   └── checkout.spec.ts
+│   └── dashboard/
+│       └── dashboard.spec.ts
+├── .auth/                     ← saved session states (gitignored)
+│   ├── admin.json
+│   └── user.json
+└── playwright.config.ts
+```
