@@ -44,6 +44,7 @@ test.describe('Checkout Flow', { tag: '@checkout' }, () => {
 
   // ── Hooks ──────────────────────────────────────────────
 
+```
   test.beforeAll(async ({ request }) => {
     // Seed any suite-level test data via API
     await request.post('/api/test-data/checkout-products');
@@ -72,9 +73,9 @@ test.describe('Checkout Flow', { tag: '@checkout' }, () => {
     // Clean up suite-level seed data
     await request.delete('/api/test-data/checkout-products');
   });
-
+```
   // ── Tests ──────────────────────────────────────────────
-
+```
   test('should complete checkout with valid card',
     { tag: ['@smoke', '@critical'] },
     async ({ checkoutPage }) => {
@@ -123,7 +124,7 @@ test.describe('Checkout Flow', { tag: '@checkout' }, () => {
   );
 
 });
-
+```
 ```
 // Web-first assertion: waits for the dashboard to appear
   const welcomeMessage = page.locator('#welcome');
@@ -190,3 +191,10 @@ function sum(...numbers: number[]) {  // collects all remaining arguments
 }
 sum(1, 2, 3); // numbers =[1][2][3]
 ```
+---
+# Interceptors
+- route.continue
+- route.fulfill
+- route.abort
+
+- playwright [link](https://playwright.dev/docs/api/class-route)
