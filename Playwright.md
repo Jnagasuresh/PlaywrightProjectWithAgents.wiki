@@ -247,8 +247,16 @@ tests/
 └── playwright.config.ts
 ```
 
-## Project Configuration file
+# Project Configuration file
+
+[**Playwright documentation for configuration**](https://playwright.dev/docs/test-configuration)
 
 - :white_check_mark: **To ignore ssl certificate error**, use setting `ignoreHttpsErrors:true` flag
 - :white_check_mark: `viewport: {width:720, height:720}` will help to control browser size
 - :white_check_mark:  `...devices['']` will help to set up devices configurations like **iphone 11**
+- :white_check_mark:  To allow location permissions set `permissions:['geolocation']`
+
+### Video Recording
+   - [ ] video : 'retain-on-failure'
+   - [x] screenshot: 'on'
+   - [ ] tace: 'on'
